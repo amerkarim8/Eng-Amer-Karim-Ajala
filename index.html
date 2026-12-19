@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eng Amer Karim — عجلة | عجلة في حارة بالليل</title>
+<meta name="description" content="عجلة مسنودة على حيطة في حارة بالليل: دوّس البدال فالعجلة تلف والدينامو ينوّر. مشروع تفاعلي من Amer Karim.">
+<style>
+  :root{--ink:#f5efe3;--dim:#b8b1a2;--gold:#e7c47f;--line:#2a2f36}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:#07090c;color:var(--ink);font-family:"Segoe UI",Tahoma,system-ui,sans-serif;line-height:1.85;-webkit-font-smoothing:antialiased}
+  header.top{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;background:rgba(7,9,12,.85);backdrop-filter:blur(9px);border-bottom:1px solid var(--line)}
+  .brand{font-weight:700;letter-spacing:.4px}
+  .brand small{display:block;font-weight:400;color:var(--dim);font-size:11px;letter-spacing:0}
+  nav{display:flex;gap:6px;flex-wrap:wrap}
+  nav button{background:transparent;border:1px solid transparent;color:var(--dim);padding:6px 11px;border-radius:999px;font:inherit;font-size:13px;cursor:pointer}
+  nav button:hover{color:var(--ink);border-color:var(--line)}
+  nav button.on{background:var(--gold);color:#1b1608;font-weight:700}
+  main{max-width:1040px;margin:0 auto;padding:22px 18px 70px}
+  section{display:none;animation:fade .35s ease}
+  section.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  h1{font-size:clamp(26px,5vw,40px);margin:8px 0 4px;letter-spacing:-.5px}
+  h2{font-size:clamp(19px,3.4vw,26px);margin:26px 0 8px}
+  p.lead{color:var(--dim);margin:0 0 16px;max-width:64ch}
+  .muted{color:var(--dim);font-size:14px}
+  .stage{position:relative;border-radius:16px;overflow:hidden;border:1px solid #2a3038;box-shadow:0 18px 44px rgba(0,0,0,.6)}
+  #scene{display:block;width:100%;height:auto;touch-action:none;cursor:grab}
+  #scene.turning{cursor:grabbing}
+  .hud{position:absolute;inset-inline-start:12px;bottom:10px;display:flex;gap:8px;flex-wrap:wrap;font-size:12px}
+  .hud span{background:rgba(6,8,11,.74);border:1px solid #333a43;padding:4px 10px;border-radius:999px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  button.act{background:#1d232a;border:1px solid #39424c;color:var(--ink);padding:9px 15px;border-radius:10px;font:inherit;font-size:14px;cursor:pointer;user-select:none}
+  button.act:hover{border-color:var(--gold);color:#fff}
+  button.act.primary{background:var(--gold);color:#1b1608;border-color:var(--gold);font-weight:700}
+  button.act:disabled{opacity:.45;cursor:not-allowed}
+  .list{list-style:none;padding:0;margin:12px 0 0}
+  .list li{border-bottom:1px solid var(--line);padding:9px 2px;display:flex;gap:12px;align-items:baseline}
+  .list .t{color:var(--dim);font-size:12px;min-width:58px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:14px}
+  .card{border:1px solid var(--line);border-radius:12px;padding:14px;background:#0f1317}
+  .card h3{margin:0 0 6px;font-size:15px;color:var(--gold)}
+  .card p{margin:0;color:var(--dim);font-size:13.5px}
+  footer{border-top:1px solid var(--line);margin-top:32px;padding-top:14px;color:var(--dim);font-size:13px}
+  .toast{position:fixed;inset-inline:0;bottom:22px;margin:auto;width:max-content;max-width:86vw;background:#efe6d6;color:#191d22;padding:8px 16px;border-radius:999px;font-size:13.5px;font-weight:600;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:60}
+  .toast.on{opacity:1;transform:none}
+  @media (max-width:560px){header.top{padding:10px 12px}nav button{padding:5px 9px;font-size:12px}main{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">Eng Amer Karim<small>عجلة · حارة بالليل</small></div>
+  <nav>
+    <button data-go="s-bike" class="on">العجلة</button>
+    <button data-go="s-gear">الجير</button>
+    <button data-go="s-log">السجل</button>
+    <button data-go="s-about">عن الموقع</button>
+  </nav>
+</header>
+<main>
+  <section id="s-bike" class="on">
+    <h1>عجلة</h1>
+    <p class="lead">عجلة مسنودة على حيطة في حارة بالليل. امسك البدال ولفّه بإيدك، أو دوس "دوّس" — العجلة بتلف، والدينامو بينوّر اللمبة، والعداد بيحسب اللفات والمسافة.</p>
+    <div class="stage">
+      <canvas id="scene" width="1040" height="520" aria-label="عجلة في حارة بالليل"></canvas>
+      <div class="hud">
+        <span id="hudRevs">لفات العجلة: 0</span>
+        <span id="hudDist">المسافة: 0 م</span>
+        <span id="hudLamp">اللمبة: مقفولة</span>
+      </div>
+    </div>
+    <div class="row">
+      <button class="act primary" id="btnPedal">دوّس</button>
+      <button class="act" id="btnBell">دقّ الجرس</button>
+      <button class="act" id="btnReset">صفّر العدّاد</button>
+      <button class="act" id="btnSound">شغّل الصوت</button>
+    </div>
+    <p class="muted" id="hint">امسك البدال بالماوس/بإيدك ولفّه في دايرة — كل لفة بدال = ٢.٤ لفة عجلة. الدينامو بينوّر لما العجلة تلف.</p>
+  </section>
+  <section id="s-gear">
+    <h1>الجير</h1>
+    <p class="lead">كل حاجة في العجلة محسوبة، مش مرسومة على الفاضي.</p>
+    <div class="cards">
+      <div class="card"><h3>نسبة الجير</h3><p>لفة بدال واحدة = ٢.٤ لفة عجلة. النسبة دي هي اللي بتخلي العداد يمشي زي ما هو ماشي.</p></div>
+      <div class="card"><h3>محيط العجلة</h3><p>العجلة قطرها ٦٨ سم، يعني محيطها ٢.١٤ متر. المسافة = اللفات × المحيط.</p></div>
+      <div class="card"><h3>الدينامو</h3><p>الدينامو بيلف مع العجلة، ولمبته بتنوّر أكتر كل ما السرعة تزيد، وبترعش على السرعات الواطية.</p></div>
+    </div>
+  </section>
+  <section id="s-log">
+    <h1>السجل</h1>
+    <p class="lead">كل ٥ لفات بيتكتب سطر بالوقت والمسافة. الرقم في السجل لازم يطابق العدّاد اللي فوق.</p>
+    <p class="muted" id="logCount">سطور السجل: 0</p>
+    <ul class="list" id="logList"><li class="muted" id="logEmpty">لسه ما دوستش.</li></ul>
+    <div class="row"><button class="act" id="btnWipe">امسح السجل</button></div>
+  </section>
+  <section id="s-about">
+    <h1>عن الموقع</h1>
+    <p class="lead">الموقع ده HTML و CSS و JavaScript بس، من غير مكتبات ومن غير صور. الحارة والحيطة والعجلة والنور كله مرسوم على canvas.</p>
+    <p class="muted">عمل: Eng Amer Karim.</p>
+    <div class="cards">
+      <div class="card"><h3>ليه عجلة؟</h3><p>لأن العجلة المسنودة على حيطة في حارة هي أهدى حاجة في الشارع، وأول ما تلف بتبقى أعلى صوت.</p></div>
+      <div class="card"><h3>إزاي بيشتغل</h3><p>البدال بيحسب زاوية تراكمية من حركة إيدك أو من الزرار. من الزاوية بنحسب لفات العجلة والمسافة ونور الدينامو.</p></div>
+      <div class="card"><h3>الأرقام</h3><p>العدّاد والسجل واللمبة كلهم بيقروا من نفس الزاوية اللي بترسم العجلة.</p></div>
+    </div>
+    <footer>Eng Amer Karim — عجلة. اتعمل بإيد، من غير صور ولا قوالب.</footer>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+  'use strict';
+  var $=function(id){return document.getElementById(id);};
+  var GEAR=2.4, CIRC=2.14;            /* wheel revs per crank turn, wheel circumference (m) */
+  var pedalDeg=0, revs=0, dist=0, milestone=0, log=[], soundOn=false;
+  var holding=false, dragging=false, lastAng=null, speed=0, lampLevel=0;
+  var AC=null, master=null, dyn=null;
+  var cv=$('scene'), S=cv.getContext('2d'), t=0, motes=[];
+
+  function toast(m){var el=$('toast');el.textContent=m;el.classList.add('on');clearTimeout(toast._h);toast._h=setTimeout(function(){el.classList.remove('on');},1600);}
+  function clock(){var d=new Date(),h=d.getHours(),m=d.getMinutes();return (h<10?'0':'')+h+':'+(m<10?'0':'')+m;}
+
+  function resize(){
+    var w=cv.clientWidth||1040;
+    var h=Math.max(340,Math.min(560,Math.round(w*0.5)));
+    var dpr=Math.min(2,window.devicePixelRatio||1);
+    cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr);
+    cv.style.height=h+'px';
+    S.setTransform(dpr,0,0,dpr,0,0);
+    cv._w=w; cv._h=h;
+    motes=[];
+    for(var i=0;i<24;i++)motes.push({x:Math.random(),y:Math.random(),v:0.0004+Math.random()*0.0011,a:0.04+Math.random()*0.12});
+  }
+
+  function geo(){
+    var W=cv._w,H=cv._h;
+    var R=H*0.185;
+    return {W:W,H:H,R:R,
+      rear:{x:W*0.615,y:H*0.715},
+      front:{x:W*0.305,y:H*0.715},
+      crank:{x:W*0.462,y:H*0.80},
+      wallY:H*0.86};
+  }
+
+  function draw(){
+    var G=geo(), W=G.W, H=G.H; t+=0.016;
+
+    /* brick wall */
+    var wall=S.createLinearGradient(0,0,0,G.wallY);
+    wall.addColorStop(0,'#2b2118');wall.addColorStop(0.55,'#3a2c20');wall.addColorStop(1,'#241a12');
+    S.fillStyle=wall;S.fillRect(0,0,W,G.wallY);
+    /* bricks */
+    var bh=Math.max(9,H*0.028), bw=Math.max(28,W*0.055);
+    for(var row=0; row*bh<G.wallY; row++){
+      for(var col=-1; col*bw<W+bw; col++){
+        var off=(row%2)?bw/2:0;
+        var bx=col*bw+off, by=row*bh;
+        var sh=0.03+((row*7+col*13)%5)*0.012;
+        S.fillStyle='rgba(255,220,170,'+sh.toFixed(3)+')';
+        S.fillRect(bx+1.5,by+1.5,bw-3,bh-3);
+        S.strokeStyle='rgba(14,10,6,.55)';S.lineWidth=1;
+        S.strokeRect(bx+1.5,by+1.5,bw-3,bh-3);
+      }
+    }
+    /* wall lamp light cone */
+    var lx=W*0.12, ly=H*0.14;
+    var cone=S.createRadialGradient(lx,ly,10,lx,ly,H*0.95);
+    cone.addColorStop(0,'rgba(255,226,168,.42)');
+    cone.addColorStop(0.35,'rgba(255,214,150,.14)');
+    cone.addColorStop(1,'rgba(255,214,150,0)');
+    S.fillStyle=cone;S.fillRect(0,0,W,H);
+    /* the lamp itself */
+    S.fillStyle='#1c1a17';
+    S.fillRect(lx-6,ly-14,12,10);
+    S.fillStyle='rgba(255,238,196,.95)';
+    S.beginPath();S.arc(lx,ly,4.2,0,6.284);S.fill();
+
+    /* pavement */
+    var pv=S.createLinearGradient(0,G.wallY,0,H);
+    pv.addColorStop(0,'#3b3730');pv.addColorStop(0.4,'#2c2924');pv.addColorStop(1,'#1b1916');
+    S.fillStyle=pv;S.fillRect(0,G.wallY,W,H-G.wallY);
+    /* kerb line */
+    S.strokeStyle='rgba(220,206,180,.18)';S.lineWidth=2;
+    S.beginPath();S.moveTo(0,G.wallY);S.lineTo(W,G.wallY);S.stroke();
+    /* pavement joints */
+    S.strokeStyle='rgba(220,206,180,.08)';S.lineWidth=1;
+    for(var j=0;j<6;j++){
+      var jy=G.wallY+(H-G.wallY)*(j/6);
+      S.beginPath();S.moveTo(0,jy);S.lineTo(W,jy);S.stroke();
+    }
+    /* puddle */
+    var pud=S.createRadialGradient(W*0.20,H*0.94,4,W*0.20,H*0.94,W*0.16);
+    pud.addColorStop(0,'rgba(120,150,170,.20)');
+    pud.addColorStop(1,'rgba(120,150,170,0)');
+    S.fillStyle=pud;
+    S.beginPath();S.ellipse(W*0.20,H*0.94,W*0.16,H*0.035,0,0,6.284);S.fill();
+
+    /* ------- the bicycle ------- */
+    var R=G.R, rear=G.rear, front=G.front, crank=G.crank;
+    var wheelAng=pedalDeg*Math.PI/180*GEAR;
+
+    /* shadow on the ground */
+    S.fillStyle='rgba(0,0,0,.45)';
+    S.beginPath();S.ellipse((rear.x+front.x)/2, H*0.855, (rear.x-front.x)*0.62, H*0.022, 0,0,6.284);S.fill();
+
+    function wheel(c, spin, withDynamo){
+      /* tyre */
+      S.strokeStyle='#15130f';S.lineWidth=Math.max(5,R*0.13);
+      S.beginPath();S.arc(c.x,c.y,R,0,6.284);S.stroke();
+      S.strokeStyle='rgba(200,190,170,.35)';S.lineWidth=1;
+      S.beginPath();S.arc(c.x,c.y,R-Math.max(3,R*0.07),0,6.284);S.stroke();
+      /* rim */
+      S.strokeStyle='#b9c2c9';S.lineWidth=Math.max(1.6,R*0.045);
+      S.beginPath();S.arc(c.x,c.y,R-Math.max(3,R*0.075),0,6.284);S.stroke();
+      /* spokes */
+      S.strokeStyle='rgba(200,210,218,.55)';S.lineWidth=1;
+      for(var k=0;k<16;k++){
+        var a=spin+k*(Math.PI/8);
+        S.beginPath();
+        S.moveTo(c.x,c.y);
+        S.lineTo(c.x+Math.cos(a)*(R-Math.max(3,R*0.08)), c.y+Math.sin(a)*(R-Math.max(3,R*0.08)));
+        S.stroke();
+      }
+      /* hub */
+      S.fillStyle='#8d979f';
+      S.beginPath();S.arc(c.x,c.y,Math.max(2.4,R*0.07),0,6.284);S.fill();
+      /* dynamo on the front wheel */
+      if(withDynamo){
+        S.fillStyle='#3a3f45';
+        S.fillRect(c.x-Math.max(3,R*0.1), c.y+R*0.72, Math.max(5,R*0.16), Math.max(4,R*0.13));
+      }
+    }
+
+    wheel(rear, wheelAng, false);
+    wheel(front, wheelAng*1.0, true);
+
+    /* frame */
+    var seat={x:(rear.x+front.x)/2+W*0.005,y:H*0.60};
+    var head={x:front.x+W*0.022,y:H*0.585};
+    S.strokeStyle='#2f6f74';S.lineWidth=Math.max(3,R*0.10);S.lineCap='round';
+    S.beginPath();S.moveTo(rear.x,rear.y);S.lineTo(crank.x,crank.y);S.stroke();          /* chainstay */
+    S.beginPath();S.moveTo(crank.x,crank.y);S.lineTo(seat.x,seat.y);S.stroke();           /* seat tube */
+    S.beginPath();S.moveTo(rear.x,rear.y);S.lineTo(seat.x,seat.y);S.stroke();             /* seat stay */
+    S.beginPath();S.moveTo(seat.x,seat.y);S.lineTo(head.x,head.y);S.stroke();             /* top tube */
+    S.beginPath();S.moveTo(crank.x,crank.y);S.lineTo(head.x,head.y);S.stroke();           /* down tube */
+    S.beginPath();S.moveTo(head.x,head.y);S.lineTo(front.x,front.y);S.stroke();           /* fork */
+    /* chain */
+    S.strokeStyle='rgba(180,190,196,.7)';S.lineWidth=1.6;
+    S.beginPath();S.moveTo(rear.x,rear.y);S.lineTo(crank.x,crank.y+Math.max(2,R*0.06));S.stroke();
+    S.beginPath();S.moveTo(rear.x,rear.y-Math.max(3,R*0.12));S.lineTo(crank.x,crank.y-Math.max(3,R*0.12));S.stroke();
+
+    /* saddle */
+    S.fillStyle='#201a16';
+    S.beginPath();
+    S.ellipse(seat.x-W*0.006,seat.y-Math.max(4,H*0.012),Math.max(8,W*0.026),Math.max(3,H*0.008),-0.12,0,6.284);
+    S.fill();
+    /* handlebar */
+    S.strokeStyle='#9aa4ac';S.lineWidth=Math.max(2.6,R*0.085);
+    S.beginPath();S.moveTo(head.x,head.y);
+    S.quadraticCurveTo(head.x-W*0.012,head.y-H*0.055, head.x-W*0.045,head.y-H*0.05);
+    S.stroke();
+
+    /* crank + pedal (turns with the pedal angle) */
+    var pa=pedalDeg*Math.PI/180, arm=Math.max(12,R*0.34);
+    S.strokeStyle='#c3ccd3';S.lineWidth=Math.max(2.6,R*0.075);
+    S.beginPath();S.moveTo(crank.x,crank.y);
+    S.lineTo(crank.x+Math.cos(pa)*arm, crank.y+Math.sin(pa)*arm);S.stroke();
+    S.beginPath();S.moveTo(crank.x,crank.y);
+    S.lineTo(crank.x-Math.cos(pa)*arm, crank.y-Math.sin(pa)*arm);S.stroke();
+    /* chainring */
+    S.strokeStyle='#8e989f';S.lineWidth=2;
+    S.beginPath();S.arc(crank.x,crank.y,Math.max(7,R*0.20),0,6.284);S.stroke();
+    /* pedal blocks */
+    var px=crank.x+Math.cos(pa)*arm, py=crank.y+Math.sin(pa)*arm;
+    S.fillStyle='#1a1a1a';
+    S.fillRect(px-Math.max(5,R*0.12), py-2.4, Math.max(10,R*0.24), Math.max(4,R*0.09));
+
+    /* dynamo lamp glow, brighter with speed */
+    var lampX=front.x-W*0.055, lampY=H*0.60;
+    var glow=Math.min(1,lampLevel);
+    if(glow>0.02){
+      var lg=S.createRadialGradient(lampX,lampY,2,lampX,lampY,R*1.5*(0.5+glow));
+      lg.addColorStop(0,'rgba(255,246,214,'+(0.95*glow).toFixed(3)+')');
+      lg.addColorStop(0.3,'rgba(255,232,170,'+(0.35*glow).toFixed(3)+')');
+      lg.addColorStop(1,'rgba(255,232,170,0)');
+      S.fillStyle=lg;
+      S.beginPath();S.arc(lampX,lampY,R*1.5*(0.5+glow),0,6.284);S.fill();
+    }
+    S.fillStyle=glow>0.02?'rgba(255,248,220,'+(0.6+0.4*glow).toFixed(2)+')':'rgba(150,150,140,.5)';
+    S.beginPath();S.arc(lampX,lampY,Math.max(3.4,R*0.10),0,6.284);S.fill();
+
+    /* dust motes in the wall lamp light */
+    motes.forEach(function(m,k){
+      m.y-=m.v; m.x+=Math.sin(t*0.5+k)*0.0005;
+      if(m.y<-0.02){m.y=1;m.x=Math.random();}
+      S.beginPath();S.fillStyle='rgba(255,236,190,'+m.a.toFixed(3)+')';
+      S.arc(m.x*W,m.y*H,1.1,0,6.284);S.fill();
+    });
+
+    /* physics step */
+    if(holding){
+      pedalDeg+=5.2;
+    }
+    var targetSpeed=holding?1:(dragging?0.7:0);
+    speed += (targetSpeed-speed)*0.06;
+    lampLevel += ((speed>0.05?0.35+0.65*Math.min(1,speed):0)-lampLevel)*0.08;
+    if(lampLevel<0.03 && !holding && !dragging) lampLevel=0;
+    recount();
+    requestAnimationFrame(draw);
+  }
+
+  /* ---------- numbers ---------- */
+  function recount(){
+    revs = pedalDeg/360*GEAR;
+    dist = revs*CIRC;
+    var ri=Math.floor(revs);
+    $('hudRevs').textContent='لفات العجلة: '+ri;
+    $('hudDist').textContent='المسافة: '+dist.toFixed(1)+' م';
+    $('hudLamp').textContent='اللمبة: '+(lampLevel>0.5?'نوّرت':(lampLevel>0.05?'بترعش':'مقفولة'));
+    var ms=Math.floor(ri/5);
+    if(ms>milestone){
+      milestone=ms;
+      addLog('٥ لفات ('+ (ms*5) +' لفة) — '+dist.toFixed(1)+' م');
+    }
+    updateCounts();
+  }
+
+  function updateCounts(){
+    $('logCount').textContent='سطور السجل: '+log.length;
+  }
+
+  function addLog(txt){ log.push({at:clock(),txt:txt}); renderLog(); }
+
+  function renderLog(){
+    var ul=$('logList'); ul.innerHTML='';
+    if(!log.length){
+      var li=document.createElement('li');li.className='muted';li.textContent='لسه ما دوستش.';ul.appendChild(li);
+    }else{
+      log.slice().reverse().forEach(function(e){
+        var li=document.createElement('li');
+        var a=document.createElement('span');a.className='t';a.textContent=e.at;
+        var b=document.createElement('span');b.textContent=e.txt;
+        li.appendChild(a);li.appendChild(b);ul.appendChild(li);
+      });
+    }
+    updateCounts();
+  }
+
+  /* ---------- interaction: turn the crank by hand ---------- */
+  function crankAngle(ev){
+    var G=geo();
+    var r=cv.getBoundingClientRect();
+    var x=(ev.clientX-r.left)*(cv._w/r.width);
+    var y=(ev.clientY-r.top)*(cv._h/r.height);
+    return {ang:Math.atan2(y-G.crank.y, x-G.crank.x)*180/Math.PI, dist:Math.hypot(x-G.crank.x,y-G.crank.y), G:G, x:x, y:y};
+  }
+  cv.addEventListener('pointerdown',function(ev){
+    var a=crankAngle(ev);
+    if(a.dist > a.G.R*1.2) return;      /* must grab near the crank */
+    dragging=true; lastAng=a.ang; cv.classList.add('turning');
+    try{cv.setPointerCapture(ev.pointerId);}catch(e){}
+    ev.preventDefault();
+  });
+  cv.addEventListener('pointermove',function(ev){
+    if(!dragging)return;
+    var a=crankAngle(ev);
+    var d=a.ang-lastAng;
+    while(d>180)d-=360; while(d<-180)d+=360;
+    pedalDeg+=d;
+    lastAng=a.ang;
+    ev.preventDefault();
+  });
+  function stopDrag(){ if(!dragging)return; dragging=false; lastAng=null; cv.classList.remove('turning'); }
+  cv.addEventListener('pointerup',stopDrag);
+  cv.addEventListener('pointercancel',stopDrag);
+  cv.addEventListener('pointerleave',stopDrag);
+
+  /* ---------- sound ---------- */
+  function ensureAudio(){
+    if(AC)return true;
+    var C=window.AudioContext||window.webkitAudioContext; if(!C)return false;
+    AC=new C(); master=AC.createGain(); master.gain.value=0.4; master.connect(AC.destination); return true;
+  }
+  function tick(){
+    if(!soundOn||!ensureAudio())return;
+    var now=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();
+    o.type='square';o.frequency.value=180+Math.random()*60;
+    g.gain.setValueAtTime(0.0001,now);
+    g.gain.exponentialRampToValueAtTime(0.02,now+0.005);
+    g.gain.exponentialRampToValueAtTime(0.0001,now+0.05);
+    o.connect(g);g.connect(master);o.start(now);o.stop(now+0.06);
+  }
+  function bell(){
+    if(!soundOn||!ensureAudio())return;
+    var now=AC.currentTime;
+    [0,0.18].forEach(function(off){
+      var o=AC.createOscillator(),g=AC.createGain();
+      o.type='sine';o.frequency.value=2450;
+      g.gain.setValueAtTime(0.0001,now+off);
+      g.gain.exponentialRampToValueAtTime(0.10,now+off+0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001,now+off+0.45);
+      o.connect(g);g.connect(master);o.start(now+off);o.stop(now+off+0.5);
+    });
+  }
+  function startDyn(){
+    if(!soundOn||!ensureAudio()||dyn)return;
+    dyn=AC.createOscillator(); var g=AC.createGain();
+    dyn.type='sawtooth'; dyn.frequency.value=110; g.gain.value=0.0;
+    g.gain.linearRampToValueAtTime(0.012,AC.currentTime+1.0);
+    dyn.connect(g);g.connect(master);dyn.start();
+    dyn._g=g;
+  }
+  function stopDyn(){ if(!dyn)return; try{dyn.stop();}catch(e){} dyn=null; }
+
+  /* ---------- wiring ---------- */
+  document.querySelectorAll('nav button').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('nav button').forEach(function(x){x.classList.remove('on');});
+      document.querySelectorAll('section').forEach(function(s){s.classList.remove('on');});
+      b.classList.add('on');
+      var el=$(b.getAttribute('data-go')); if(el)el.classList.add('on');
+    });
+  });
+
+  var pedalBtn=$('btnPedal');
+  pedalBtn.addEventListener('pointerdown',function(){ holding=true; tick(); });
+  pedalBtn.addEventListener('pointerup',function(){ holding=false; });
+  pedalBtn.addEventListener('pointerleave',function(){ holding=false; });
+  pedalBtn.addEventListener('click',function(){ pedalDeg+=360; recount(); toast('لفة بدال كاملة'); tick(); });
+
+  $('btnBell').addEventListener('click',function(){ bell(); toast('تررن'); });
+  $('btnReset').addEventListener('click',function(){
+    pedalDeg=0; revs=0; dist=0; milestone=0;
+    recount(); toast('العدّاد اتصفّر');
+  });
+  $('btnWipe').addEventListener('click',function(){ log=[]; renderLog(); toast('السجل اتمسح'); });
+  $('btnSound').addEventListener('click',function(){
+    soundOn=!soundOn;
+    if(soundOn){ensureAudio();startDyn();this.textContent='اقفل الصوت';toast('الصوت شغّال');}
+    else{stopDyn();this.textContent='شغّل الصوت';toast('الصوت وقف');}
+  });
+
+  renderLog(); resize();
+  window.addEventListener('resize',resize);
+  draw();
+
+  window.__ajala={
+    state:function(){
+      var num=function(id){return +((($(id).textContent.match(/-?\d+(\.\d+)?/)||['0'])[0]));};
+      return {
+        pedalDeg:+pedalDeg.toFixed(2),
+        revs:+revs.toFixed(3), revsFloor:Math.floor(revs),
+        hudRevs:num('hudRevs'),
+        dist:+dist.toFixed(2), hudDist:num('hudDist'),
+        lamp:$('hudLamp').textContent,
+        logRows:$('logList').querySelectorAll('li').length,
+        logEntries:log.length, logCount:num('logCount'),
+        gear:GEAR, circ:CIRC
+      };
+    }
+  };
+})();
+
+</script>
+</body>
+</html>
