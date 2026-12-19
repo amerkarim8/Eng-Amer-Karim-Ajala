@@ -165,10 +165,16 @@
     /* wall lamp light cone */
     var lx=W*0.12, ly=H*0.14;
     var cone=S.createRadialGradient(lx,ly,10,lx,ly,H*0.95);
-    cone.addColorStop(0,'rgba(255,226,168,.42)');
-    cone.addColorStop(0.35,'rgba(255,214,150,.14)');
+    cone.addColorStop(0,'rgba(255,230,175,.72)');
+    cone.addColorStop(0.22,'rgba(255,220,158,.34)');
+    cone.addColorStop(0.55,'rgba(255,214,150,.12)');
     cone.addColorStop(1,'rgba(255,214,150,0)');
     S.fillStyle=cone;S.fillRect(0,0,W,H);
+    /* the lamp's own bright core */
+    var core=S.createRadialGradient(lx,ly,1,lx,ly,Math.max(26,H*0.09));
+    core.addColorStop(0,'rgba(255,248,220,.95)');
+    core.addColorStop(1,'rgba(255,240,200,0)');
+    S.fillStyle=core;S.beginPath();S.arc(lx,ly,Math.max(26,H*0.09),0,6.284);S.fill();
     /* the lamp itself */
     S.fillStyle='#1c1a17';
     S.fillRect(lx-6,ly-14,12,10);
@@ -195,7 +201,11 @@
     S.fillStyle=pud;
     S.beginPath();S.ellipse(W*0.20,H*0.94,W*0.16,H*0.035,0,0,6.284);S.fill();
 
-    /* ------- the bicycle ------- */
+    /* ------- the bicycle (leaning on the wall) ------- */
+    S.save();
+    S.translate(0, H*0.855);
+    S.rotate(-0.028);
+    S.translate(0, -H*0.855);
     var R=G.R, rear=G.rear, front=G.front, crank=G.crank;
     var wheelAng=pedalDeg*Math.PI/180*GEAR;
 
@@ -289,6 +299,8 @@
     S.fillStyle=glow>0.02?'rgba(255,248,220,'+(0.6+0.4*glow).toFixed(2)+')':'rgba(150,150,140,.5)';
     S.beginPath();S.arc(lampX,lampY,Math.max(3.4,R*0.10),0,6.284);S.fill();
 
+    S.restore();   /* end of the leaning bicycle */
+
     /* dust motes in the wall lamp light */
     motes.forEach(function(m,k){
       m.y-=m.v; m.x+=Math.sin(t*0.5+k)*0.0005;
@@ -320,7 +332,7 @@
     var ms=Math.floor(ri/5);
     if(ms>milestone){
       milestone=ms;
-      addLog('٥ لفات ('+ (ms*5) +' لفة) — '+dist.toFixed(1)+' م');
+      addLog(revs.toFixed(1)+' لفة — '+dist.toFixed(1)+' م');
     }
     updateCounts();
   }
